@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="nuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Espace client MADA.H</title>
+
+<script>
+/* ==========================================================================
+   CONTENU DE L'ESPACE CLIENT : la seule partie à modifier.
+
+   - Info inconnue : la laisser entre [crochets]. Un lien entre crochets
+     s'affiche en texte et n'est pas cliquable.
+   - Dates : "2027-01-15" (affiché « 15 janvier 2027 ») ou un texte libre.
+   - Montants : des nombres sans espaces (1500000 s'affiche « 1 500 000 Ar »).
+   - Statuts possibles :
+       "a-faire"     À faire              "a-venir"     À venir
+       "en-cours"    En cours             "fait"        Fait
+       "a-valider"   À valider            "en-attente"  En attente de vous
+       "a-payer"     À payer              "payee"       Payée
+       "[À préciser]" ou tout autre texte : affiché tel quel
+   ========================================================================== */
+const ESPACE_CLIENT = {
+
+  client: "Gérard Velonjara",
+
+  projet: {
+    nom: "Création et gestion d'un système auto-suffisant et automatique d'un terrain à Nosy Be",
+    // "auto" : « Votre avis est attendu » si une validation est "a-valider"
+    // ou "en-attente", sinon « Dans les temps ».
+    // Pour forcer : "dans-les-temps", "avis-attendu" ou "en-retard".
+    statutGlobal: "auto",
+    prochainRendezVous: "[date et heure]",
+    lieuRendezVous: "[lieu ou lien]"
+  },
+
+  // La prochaine étape affichée en haut est la première qui n'est pas cochée.
+  etapes: [
+    { id: "premier-rdv",  titre: "Premier rendez-vous", detail: "Discussion du projet et des choses à faire.",                             date: "[date]", statut: "fait" },
+    { id: "mise-en-place", titre: "Mise en place",      detail: "Présentation globale du projet : site web et business plan.", date: "[date]", statut: "a-faire" },
+    { id: "validation",   titre: "Validation",          detail: "[détail à préciser]",                                                     date: "[date]", statut: "a-faire" },
+    { id: "mise-en-service", titre: "Mise en service",  detail: "[détail à préciser]",                                                     date: "[date]", statut: "a-faire" }
+  ],
+
+  // statut : "a-faire", "en-cours" ou "fait" (c'est la colonne de la carte)
+  suivi: [
+    { titre: "Site de présentation du projet", responsable: "MADA.H", echeance: "[date]", statut: "a-faire" },
+    { titre: "Business plan",                  responsable: "MADA.H", echeance: "[date]", statut: "a-faire" },
+    { titre: "Document de projet",             responsable: "MADA.H", echeance: "[date]", statut: "a-faire" },
+    { titre: "Premier rendez-vous",            responsable: "MADA.H", echeance: "[date]", statut: "fait" }
+  ],
+
+  // "a-valider" ajoute les boutons « Valider » et « Demander une modification »
+  validations: [
+    { element: "Site de présentation du projet", envoyeLe: "[date]", par: "Gérard Velonjara", statut: "a-venir", commentaire: "[commentaire]" },
+    { element: "Business plan",                  envoyeLe: "[date]", par: "Gérard Velonjara", statut: "a-venir", commentaire: "[commentaire]" }
+  ],
+
+  livrables: [
+    { nom: "Site de présentation du projet", detail: "Présentation globale du projet en ligne.", statut: "a-faire", lien: "[lien à ajouter]" },
+    { nom: "Business plan",                  detail: "Pour les demandes de subvention.",         statut: "a-faire", lien: "[lien à ajouter]" },
+    { nom: "Document de projet",             detail: "[détail à préciser]",                      statut: "a-faire", lien: "[lien à ajouter]" }
+  ],
+
+  // Classé par mois automatiquement dès que la date est au format "2027-01-15"
+  calendrier: [
+    { date: "[date]", phase: "Premier rendez-vous", sujet: "Discussion du projet et des choses à faire", statut: "fait" },
+    { date: "[date]", phase: "Mise en place",       sujet: "Présentation du site web et du business plan", statut: "a-venir" },
+    { date: "[date]", phase: "Validation",          sujet: "[sujet]", statut: "a-venir" },
+    { date: "[date]", phase: "Mise en service",     sujet: "[sujet]", statut: "a-venir" }
+  ],
+
+  facture: {
+    numero: "MADAH-2026-001",
+    totalHT: 1500000,
+    lienPDF: "[lien vers la facture PDF]",
+    echeances: [
+      { libelle: "Avance", montant: 750000, quand: "[date]",         statut: "[payée ou à payer]" },
+      { libelle: "Solde",  montant: 750000, quand: "À la livraison", statut: "a-venir" }
+    ],
+    // Ne jamais écrire le RIB complet ici : il reste sur la facture PDF.
+    paiements: [
+      { moyen: "Virement MCB", detail: "Coordonnées bancaires sur la facture PDF." },
+      { moyen: "MVola",        detail: "038 11 923 16" }
+    ]
+  },
+
+  fichiers: [
+    { nom: "Facture MADAH-2026-001", type: "PDF",      lien: "[lien à ajouter]" },
+    { nom: "[nom du fichier]",       type: "[format]", lien: "[lien à ajouter]" }
+  ],
+
+  contacts: [
+    { nom: "Herilala Rakoto",  role: "Votre interlocuteur, MADA.H", email: "rakotoherilala04@gmail.com", telephone: "038 11 923 16", lieu: "Antananarivo, Madagascar" },
+    { nom: "Gérard Velonjara", role: "Client",                      email: "[e-mail]",                   telephone: "[téléphone]",   lieu: "[adresse]" }
+  ],
+
+  formulaire: {
+    destinataire: "rakotoherilala04@gmail.com",
+    objet: "Projet Nosy Be",
+    types: ["Avis", "Demande", "Question", "Validation", "Modification"]
+  },
+
+  misAJourLe: "[date]"
+};
+/* ================= FIN DU CONTENU : rien à modifier ensuite ================ */
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --fond: #0A1A33; --carte: #12264A; --texte: #FFFFFF; --second: #A9B4C8;
+  --ligne: #2E4268; --primaire: #3D6BF0; --primaire-vif: #2F5CE0; --lien: #7C9DFF;
+  --facette: #50586A; --logo-mot: #FFFFFF; --logo-debut: #F9FAFE;
+  --orange: #FF6A2B; --nuit: #0A1A33;
+  color-scheme: dark;
+}
+:root[data-theme="jour"] {
+  --fond: #FFFFFF; --carte: #E8F0FF; --texte: #0A1A33; --second: #50586A;
+  --ligne: #C6D3EC; --primaire: #1F4FD8; --primaire-vif: #1842B8; --lien: #1F4FD8;
+  --logo-mot: #0A1A33; --logo-debut: #0A1A33;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fond); color: var(--texte);
+  font: 400 15px/1.55 "DM Sans", system-ui, sans-serif;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+a { color: var(--lien); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--lien); outline-offset: 3px; }
+.page { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+.second { color: var(--second); }
+.vide { color: var(--second); border-bottom: 1px dashed var(--second); overflow-wrap: anywhere; }
+.etiquette, th {
+  font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--second);
+}
+
+/* Boutons */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 9px 18px; border: 1px solid var(--ligne); border-radius: 6px; background: transparent;
+  color: var(--texte); font: 500 14px/1.3 inherit; font-family: inherit; text-decoration: none; cursor: pointer;
+}
+.bouton:hover { border-color: var(--lien); }
+.bouton.plein { background: var(--primaire); border-color: var(--primaire); color: #fff; }
+.bouton.plein:hover { background: var(--primaire-vif); }
+
+/* Pastilles de statut */
+.pastille {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid transparent;
+  border-radius: 99px; font-size: 12.5px; font-weight: 500; line-height: 1.4; white-space: nowrap;
+}
+.pastille.contour { border-color: var(--second); }
+.pastille.bleu { background: var(--primaire); color: #fff; }
+.pastille.orange { background: var(--orange); color: var(--nuit); font-weight: 700; }
+.pastille.inverse { background: var(--texte); color: var(--fond); font-weight: 700; }
+.pastille.fini { padding-left: 0; padding-right: 0; }
+.pastille svg { width: 13px; height: 13px; flex: none; color: var(--lien); }
+
+/* Barre du haut */
+.barre { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+.barre > div { display: flex; gap: 10px; }
+.logo { display: block; width: auto; height: 24px; }
+.logo .mot { fill: var(--logo-mot); }
+.logo .debut { stop-color: var(--logo-debut); }
+
+/* En-tête */
+.entete { position: relative; overflow: hidden; border-bottom: 1px solid var(--ligne); }
+.presentation { position: relative; padding-top: 56px; padding-bottom: 64px; }
+.presentation h1 { max-width: 19em; font-size: clamp(27px, 4vw, 42px); line-height: 1.12; letter-spacing: -.03em; }
+.presentation p { margin-bottom: 14px; font-size: 16px; }
+.facettes { position: absolute; right: 0; bottom: 0; fill: var(--facette); pointer-events: none; }
+.entete .facettes { width: 300px; opacity: .38; }
+:root[data-theme="jour"] .facettes { opacity: .16; }
+.reperes { border-top: 1px solid var(--ligne); background: var(--fond); position: relative; }
+.reperes dl { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; }
+.reperes dl > div { padding: 22px 24px; border-left: 1px solid var(--ligne); }
+.reperes dl > div:first-child { padding-left: 0; border-left: 0; }
+.reperes dt { margin-bottom: 8px; }
+.reperes dd strong { display: block; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; }
+
+/* Actions rapides */
+.actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding-top: 24px; padding-bottom: 24px; }
+
+/* Sections : titre à gauche, contenu à droite */
+.section {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px;
+  padding: 48px 0; border-top: 1px solid var(--ligne); scroll-margin-top: 8px;
+}
+.section > header { align-self: start; position: sticky; top: 32px; }
+.section h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
+.section > header p { margin-top: 8px; font-size: 13.5px; color: var(--second); }
+h3 { font-size: 15px; line-height: 1.35; letter-spacing: -.01em; }
+
+/* Étapes */
+.etapes { display: grid; grid-template-columns: repeat(4, 1fr); }
+.etape { position: relative; padding-right: 20px; }
+.etape::before { content: ""; position: absolute; top: 13px; left: 28px; right: 0; height: 2px; background: var(--ligne); }
+.etape:last-child::before { display: none; }
+.etape.finie::before { background: var(--primaire); }
+.etape label { display: block; cursor: pointer; }
+.etape input {
+  appearance: none; -webkit-appearance: none; display: grid; place-content: center; position: relative;
+  width: 28px; height: 28px; margin: 0 0 16px; border: 2px solid var(--second); border-radius: 50%;
+  background: var(--fond); cursor: pointer;
+}
+.etape input::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
+.etape input:checked { background: var(--primaire); border-color: var(--primaire); }
+.etape input:checked::after { opacity: 1; }
+.etape input:hover { border-color: var(--lien); }
+.etape p { margin: 5px 0 12px; font-size: 14px; color: var(--second); }
+.etape .date { display: block; margin-bottom: 10px; font-size: 13.5px; }
+.note { margin-top: 24px; font-size: 13.5px; color: var(--second); }
+
+/* Suivi */
+.colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.colonne > header { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ligne); }
+.colonne > header h3 { font-weight: 500; }
+.colonne li { padding: 14px 16px; border-radius: 8px; background: var(--carte); }
+.colonne li + li { margin-top: 10px; }
+.colonne li p { margin-top: 6px; font-size: 13.5px; color: var(--second); }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { padding: 0 16px 10px 0; text-align: left; }
+td { padding: 15px 16px 15px 0; border-top: 1px solid var(--ligne); vertical-align: top; font-size: 14.5px; }
+th:last-child, td:last-child { padding-right: 0; }
+td.fort { font-weight: 700; }
+.montant { text-align: right; white-space: nowrap; }
+.reponses { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* Listes */
+.lignes > li { display: grid; grid-template-columns: minmax(0, 1fr) 120px 170px; gap: 16px; align-items: center; padding: 15px 0; border-top: 1px solid var(--ligne); }
+.lignes > li:first-child { padding-top: 0; border-top: 0; }
+.lignes > li:last-child { padding-bottom: 0; }
+.lignes > li > :last-child { justify-self: end; text-align: right; }
+.lignes p { font-size: 13.5px; color: var(--second); }
+.mois + .mois { margin-top: 36px; }
+.mois h3 { margin-bottom: 14px; font-size: 17px; }
+.mois h3::first-letter { text-transform: uppercase; }
+.mois .lignes > li { grid-template-columns: 130px minmax(0, 1fr) 110px; border-top: 1px solid var(--ligne); padding: 15px 0; }
+
+/* Facture */
+.facture { padding: 24px 28px; border-radius: 8px; background: var(--carte); }
+.facture-tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+.total { font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -.035em; white-space: nowrap; }
+.total small { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--second); }
+.facture-tete > div:last-child { align-self: end; }
+.moyens { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 24px; }
+.moyens p { font-size: 14px; color: var(--second); }
+
+/* Contacts */
+.contacts { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.contacts h3 { font-size: 18px; }
+.contacts li > p { margin-bottom: 12px; color: var(--second); font-size: 14px; }
+.contacts div { padding: 3px 0; overflow-wrap: anywhere; }
+
+/* Formulaire */
+form { display: grid; gap: 18px; max-width: 620px; }
+form label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.duo { display: grid; grid-template-columns: 180px 1fr; gap: 16px; }
+input[type="text"], select, textarea {
+  display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--second); border-radius: 6px;
+  background: var(--fond); color: var(--texte); font: 400 16px/1.45 "DM Sans", system-ui, sans-serif;
+}
+textarea { min-height: 130px; resize: vertical; }
+form .bouton { justify-self: start; }
+
+/* Pied de page */
+.pied { position: relative; overflow: hidden; margin-top: 16px; border-top: 1px solid var(--ligne); }
+.pied .page { position: relative; padding-top: 32px; padding-bottom: 88px; font-size: 13.5px; color: var(--second); }
+.pied .facettes { width: 230px; opacity: .45; }
+
+@media (max-width: 900px) {
+  .page { padding-left: 20px; padding-right: 20px; }
+  .section { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 38px 0; }
+  .entete .facettes { width: 190px; }
+  .section > header { position: static; }
+  .actions { grid-template-columns: repeat(6, 1fr); }
+  .actions > * { grid-column: span 2; }
+  .actions > :nth-child(n+4) { grid-column: span 3; }
+}
+@media (max-width: 640px) {
+  .logo { height: 17px; }
+  #imprimer { display: none; }
+  .presentation { padding-top: 28px; padding-bottom: 92px; }
+  .entete .facettes { width: 150px; }
+  .reperes dl { grid-template-columns: 1fr; }
+  .reperes dl > div { padding: 16px 0; border-left: 0; }
+  .reperes dl > div + div { border-top: 1px solid var(--ligne); }
+  .actions { grid-template-columns: 1fr 1fr; }
+  .actions > *, .actions > :nth-child(n+4) { grid-column: auto; }
+  .actions > :first-child { grid-column: 1 / -1; }
+
+  .etapes { grid-template-columns: 1fr; }
+  .etape { padding: 0 0 28px 46px; }
+  .etape:last-child { padding-bottom: 0; }
+  .etape::before { top: 28px; bottom: 0; left: 13px; right: auto; width: 2px; height: auto; }
+  .etape input { position: absolute; left: 0; top: 0; }
+  .etape h3 { padding-top: 3px; }
+
+  .colonnes, .contacts, .moyens, .duo { grid-template-columns: 1fr; }
+
+  /* Les tableaux deviennent des fiches */
+  table, tbody, tr, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { padding: 16px 0; border-top: 1px solid var(--ligne); }
+  tbody tr:first-child { padding-top: 0; border-top: 0; }
+  tbody tr:last-child { padding-bottom: 0; }
+  td, td.montant { display: grid; grid-template-columns: 110px minmax(0, 1fr); justify-items: start; gap: 12px; padding: 4px 0; border: 0; text-align: left; }
+  td::before { content: attr(data-nom); padding-top: 2px; font-size: 13px; font-weight: 400; color: var(--second); }
+  .facture { padding: 22px 20px; }
+
+  .lignes > li, .mois .lignes > li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+  .lignes > li > :first-child { grid-column: 1 / -1; }
+  .lignes > li.court > :first-child { grid-column: auto; }
+  .lignes > li.court > .type { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+@media print {
+  :root:root, :root[data-theme] {
+    --fond: #FFFFFF; --carte: #FFFFFF; --texte: #0A1A33; --second: #50586A; --ligne: #C6D3EC;
+    --primaire: #1F4FD8; --lien: #1F4FD8; --logo-mot: #0A1A33; --logo-debut: #0A1A33;
+    color-scheme: light;
+  }
+  @page { margin: 14mm; }
+  body { font-size: 11pt; }
+  .page { max-width: none; padding-left: 0; padding-right: 0; }
+  .barre > div, .actions, .reponses, .facettes, .note, #avis { display: none; }
+  .presentation { padding-top: 8px; padding-bottom: 20px; }
+  .section { grid-template-columns: 1fr; gap: 14px; padding: 20px 0; }
+  .section > header { position: static; break-after: avoid; }
+  .section > header p { display: none; }
+  .facture, .colonne li { border: 1px solid var(--ligne); }
+  li, tr, .facture, .etape { break-inside: avoid; }
+  .pied .page { padding: 12px 0; }
+  .pastille, .etape input, .logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+
+<body>
+<!-- Facettes reprises du symbole du logo -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="facettes" viewBox="0 0 436 235">
+    <polygon points="253,2 305,0 330,46 278,48"/><polygon points="180,45 219,45 238,78 199,78"/>
+    <polygon points="1,235 42,162 84,235"/><polygon points="44,159 87,84 129,158 86,233"/>
+    <polygon points="90,83 174,83 217,157 132,157"/><polygon points="176,235 218,162 260,235"/>
+    <polygon points="219,158 262,84 305,158 262,232"/><polygon points="265,83 350,83 393,157 307,157"/>
+    <polygon points="352,235 394,162 436,235"/>
+  </symbol>
+</svg>
+
+<div class="entete">
+  <div class="page barre">
+    <!-- Logo officiel MADA.H : tracés de logo-white.svg (Nuit) et logo-dark.svg (Jour) -->
+    <svg class="logo" viewBox="0 0 1897 245" width="186" height="24" role="img" aria-label="MADA.H">
+      <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="88" y1="38" x2="455" y2="198">
+        <stop class="debut" offset="0"/><stop offset="1" stop-color="#0E2CEB"/>
+      </linearGradient></defs>
+      <g fill="url(#g)">
+        <polygon points="253,7 305,5 330,51 278,53"/><polygon points="180,50 219,50 238,83 199,83"/>
+        <polygon points="1,240 42,167 84,240"/><polygon points="44,164 87,89 129,163 86,238"/>
+        <polygon points="90,88 174,88 217,162 132,162"/><polygon points="176,240 218,167 260,240"/>
+        <polygon points="219,163 262,89 305,163 262,237"/><polygon points="265,88 350,88 393,162 307,162"/>
+        <polygon points="352,240 394,167 436,240"/>
+      </g>
+      <g class="mot">
+        <path d="M549 0H589.4L679 202.2L767.2 0H805V244H777V44L689.8 244H665.5L577 44V244H549Z"/>
+        <g id="a">
+          <path d="M942.7 0H971.4L872.1 244H838.1Z"/>
+          <path d="M990.8 31.5L1082 244H1048.2L1015.7 167.5H935.3L946.3 141.5H1004.6L974.6 70.9Z"/>
+        </g>
+        <use href="#a" x="508"/>
+        <path fill-rule="evenodd" d="M1115 0H1218C1273.7 6.7 1325.5 28.7 1325.5 112C1325.5 173.8 1304.6 244 1214 244H1115Z M1147 25.5V218.5H1210C1274.7 218.5 1294 165.1 1294 120C1294 31.8 1232.6 25.5 1218 25.5Z"/>
+        <rect x="1611" y="212.5" width="32" height="31.5"/>
+        <path d="M1689 0H1721V107.5H1865V0H1897V244H1865V132.5H1721V244H1689Z"/>
+      </g>
+    </svg>
+    <div>
+      <button class="bouton" id="imprimer" type="button">Imprimer</button>
+      <button class="bouton" id="theme" type="button">Thème Jour</button>
+    </div>
+  </div>
+  <div style="position:relative">
+    <svg class="facettes" viewBox="0 0 436 235" aria-hidden="true"><use href="#facettes"/></svg>
+    <div class="page presentation">
+      <p>Espace client de <strong id="client"></strong></p>
+      <h1 id="projet"></h1>
+    </div>
+  </div>
+  <div class="reperes"><dl class="page" id="reperes"></dl></div>
+</div>
+
+<nav class="page actions" aria-label="Actions rapides">
+  <a class="bouton plein" href="#validations">Valider des éléments</a>
+  <a class="bouton" href="#livrables">Voir les livrables</a>
+  <a class="bouton" href="#calendrier">Calendrier</a>
+  <a class="bouton" href="#fichiers">Fichiers</a>
+  <a class="bouton" href="#avis">Nous écrire</a>
+</nav>
+
+<main class="page">
+  <noscript><p>Activez JavaScript dans votre navigateur pour afficher le contenu de cet espace.</p></noscript>
+
+  <section class="section" id="etapes" aria-labelledby="t-etapes">
+    <header><h2 id="t-etapes">Étapes du projet</h2><p id="avancement" aria-live="polite"></p></header>
+    <div>
+      <ol class="etapes" id="liste-etapes"></ol>
+      <p class="note">Vos coches sont gardées dans ce navigateur, sur cet appareil uniquement.</p>
+    </div>
+  </section>
+
+  <section class="section" id="suivi" aria-labelledby="t-suivi">
+    <header><h2 id="t-suivi">Suivi du projet</h2></header>
+    <div class="colonnes" id="colonnes"></div>
+  </section>
+
+  <section class="section" id="validations" aria-labelledby="t-validations">
+    <header><h2 id="t-validations">Validations</h2><p>Ce qui a besoin de votre accord.</p></header>
+    <table>
+      <thead><tr><th>Élément</th><th>Envoyé le</th><th>À valider par</th><th>Statut</th><th>Commentaire</th></tr></thead>
+      <tbody id="lignes-validations"></tbody>
+    </table>
+  </section>
+
+  <section class="section" id="livrables" aria-labelledby="t-livrables">
+    <header><h2 id="t-livrables">Livrables</h2></header>
+    <ul class="lignes" id="liste-livrables"></ul>
+  </section>
+
+  <section class="section" id="calendrier" aria-labelledby="t-calendrier">
+    <header><h2 id="t-calendrier">Calendrier</h2></header>
+    <div id="mois"></div>
+  </section>
+
+  <section class="section" id="factures" aria-labelledby="t-factures">
+    <header><h2 id="t-factures">Factures et paiements</h2></header>
+    <div id="facture"></div>
+  </section>
+
+  <section class="section" id="fichiers" aria-labelledby="t-fichiers">
+    <header><h2 id="t-fichiers">Fichiers et liens</h2></header>
+    <ul class="lignes" id="liste-fichiers"></ul>
+  </section>
+
+  <section class="section" id="contacts" aria-labelledby="t-contacts">
+    <header><h2 id="t-contacts">Contacts</h2></header>
+    <ul class="contacts" id="liste-contacts"></ul>
+  </section>
+
+  <section class="section" id="avis" aria-labelledby="t-avis">
+    <header><h2 id="t-avis">Avis et demandes</h2><p>Votre messagerie s'ouvre avec le texte déjà rempli. Il reste à l'envoyer.</p></header>
+    <form id="formulaire">
+      <div class="duo">
+        <div><label for="f-type">Type</label><select id="f-type"></select></div>
+        <div><label for="f-sujet">Sujet</label><input type="text" id="f-sujet" required autocomplete="off"></div>
+      </div>
+      <div><label for="f-message">Message</label><textarea id="f-message" required></textarea></div>
+      <button class="bouton plein" type="submit">Ouvrir l'e-mail</button>
+      <p id="f-retour" class="second" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="pied">
+  <svg class="facettes" viewBox="0 0 436 235" aria-hidden="true"><use href="#facettes"/></svg>
+  <div class="page"><p>MADA.H, entreprise de services numériques, Antananarivo, Madagascar</p><p id="maj"></p></div>
+</footer>
+
+<script>
+(() => {
+  const D = ESPACE_CLIENT;
+  const $ = id => document.getElementById(id);
+
+  /* ---------- Outils d'affichage ---------- */
+  const echap = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  // Texte sûr, avec les [crochets] mis en évidence
+  const txt = t => echap(t).replace(/\[[^\]]+\]/g, m => `<span class="vide">${m}</span>`);
+  const inconnu = t => !t || /^\s*\[/.test(t);
+  const ar = n => typeof n === "number"
+    ? String(n).replace(/\B(?=(\d{3})+$)/g, "\u00A0") + "\u00A0Ar" : txt(n);
+
+  const enDate = d => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+    return m && new Date(+m[1], m[2] - 1, +m[3]);
+  };
+  const dateFr = d => {
+    const j = enDate(d);
+    return j ? j.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }).replace(/^1 /, "1er ") : txt(d);
+  };
+  const lien = (url, nom, texte = "Ouvrir") => inconnu(url)
+    ? txt(url || "[lien à ajouter]")
+    : `<a href="${echap(url)}" target="_blank" rel="noopener noreferrer" aria-label="${echap(texte + " : " + nom)}">${echap(texte)}</a>`;
+
+  const COCHE = '<svg viewBox="0 0 13 13" aria-hidden="true"><path d="M1.5 7l3.4 3.5L11.5 3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const STATUTS = {
+    "a-faire": ["contour", "À faire"], "a-venir": ["contour", "À venir"], "a-payer": ["contour", "À payer"],
+    "en-cours": ["bleu", "En cours"], "fait": ["fini", "Fait"], "payee": ["fini", "Payée"],
+    "a-valider": ["orange", "À valider"], "en-attente": ["orange", "En attente de vous"],
+    "dans-les-temps": ["bleu", "Dans les temps"], "avis-attendu": ["orange", "Votre avis est attendu"], "en-retard": ["inverse", "En retard"]
+  };
+  const pastille = s => {
+    const v = STATUTS[s];
+    return v ? `<span class="pastille ${v[0]}">${v[0] === "fini" ? COCHE : ""}${v[1]}</span>` : txt(s || "[À préciser]");
+  };
+
+  /* ---------- Mémoire du navigateur (peut être bloquée) ---------- */
+  const lire = cle => { try { return localStorage.getItem(cle); } catch { return null; } };
+  const garder = (cle, v) => { try { localStorage.setItem(cle, v); } catch { /* navigation privée */ } };
+
+  /* ---------- Thème ---------- */
+  const appliquerTheme = t => {
+    document.documentElement.dataset.theme = t;
+    $("theme").textContent = t === "nuit" ? "Thème Jour" : "Thème Nuit";
+  };
+  appliquerTheme(lire("madah-theme") === "jour" ? "jour" : "nuit");
+  $("theme").onclick = () => {
+    const t = document.documentElement.dataset.theme === "nuit" ? "jour" : "nuit";
+    appliquerTheme(t); garder("madah-theme", t);
+  };
+  $("imprimer").onclick = () => window.print();
+
+  /* ---------- Étapes ----------
+     Une coche n'est reprise que si le statut d'origine n'a pas changé :
+     quand ESPACE_CLIENT est mis à jour, c'est lui qui l'emporte. */
+  const CLE = "madah-etapes-nosy-be";
+  let coches = {};
+  try { coches = JSON.parse(lire(CLE)) || {}; } catch { /* valeur illisible : on repart de zéro */ }
+  const statutEtape = e => {
+    const c = coches[e.id];
+    if (!c || c.origine !== e.statut) return e.statut;
+    return c.fait ? "fait" : (e.statut === "fait" ? "a-faire" : e.statut);
+  };
+
+  function afficherReperes() {
+    const suivante = D.etapes.find(e => statutEtape(e) !== "fait");
+    const attendu = D.validations.some(v => ["a-valider", "en-attente"].includes(v.statut));
+    const global = D.projet.statutGlobal === "auto" ? (attendu ? "avis-attendu" : "dans-les-temps") : D.projet.statutGlobal;
+    $("reperes").innerHTML = `
+      <div><dt class="etiquette">Statut du projet</dt><dd>${pastille(global)}</dd></div>
+      <div><dt class="etiquette">Prochaine étape</dt><dd><strong>${suivante ? txt(suivante.titre) : "Toutes les étapes sont terminées"}</strong>${suivante ? dateFr(suivante.date) : ""}</dd></div>
+      <div><dt class="etiquette">Prochain rendez-vous</dt><dd><strong>${dateFr(D.projet.prochainRendezVous)}</strong>${txt(D.projet.lieuRendezVous)}</dd></div>`;
+    const faites = D.etapes.filter(e => statutEtape(e) === "fait").length;
+    $("avancement").textContent = `${faites} sur ${D.etapes.length} ${faites > 1 ? "terminées" : "terminée"}`;
+  }
+
+  $("liste-etapes").innerHTML = D.etapes.map((e, i) => `
+    <li class="etape"><label>
+      <input type="checkbox" data-i="${i}" aria-label="${echap(e.titre)} : étape terminée">
+      <h3>${txt(e.titre)}</h3><p>${txt(e.detail)}</p>
+      <span class="date">${dateFr(e.date)}</span><span class="etat"></span>
+    </label></li>`).join("");
+
+  function afficherEtapes() {
+    document.querySelectorAll(".etape").forEach((li, i) => {
+      const s = statutEtape(D.etapes[i]);
+      li.classList.toggle("finie", s === "fait");
+      li.querySelector("input").checked = s === "fait";
+      li.querySelector(".etat").innerHTML = pastille(s);
+    });
+    afficherReperes();
+  }
+  $("liste-etapes").onchange = ev => {
+    const e = D.etapes[ev.target.dataset.i];
+    coches[e.id] = { fait: ev.target.checked, origine: e.statut };
+    garder(CLE, JSON.stringify(coches));
+    afficherEtapes();
+  };
+  afficherEtapes();
+
+  /* ---------- Contenu ---------- */
+  $("client").textContent = D.client;
+  $("projet").innerHTML = txt(D.projet.nom);
+  $("maj").innerHTML = "Mis à jour le " + dateFr(D.misAJourLe);
+
+  $("colonnes").innerHTML = [["a-faire", "À faire"], ["en-cours", "En cours"], ["fait", "Fait"]].map(([s, nom]) => {
+    const cartes = D.suivi.filter(c => c.statut === s);
+    return `<div class="colonne"><header><h3>${pastille(s)}</h3><span class="second">${cartes.length}</span></header>
+      ${cartes.length ? `<ul>${cartes.map(c => `<li><h3>${txt(c.titre)}</h3>
+        <p>Responsable : ${txt(c.responsable)}<br>Échéance : ${dateFr(c.echeance)}</p></li>`).join("")}</ul>`
+        : `<p class="second">Aucune carte « ${nom} » pour le moment.</p>`}</div>`;
+  }).join("");
+
+  $("lignes-validations").innerHTML = D.validations.map((v, i) => `<tr>
+    <td class="fort" data-nom="Élément">${txt(v.element)}</td>
+    <td data-nom="Envoyé le"><span>${dateFr(v.envoyeLe)}</span></td>
+    <td data-nom="À valider par">${txt(v.par)}</td>
+    <td data-nom="Statut">${pastille(v.statut)}</td>
+    <td data-nom="Commentaire"><div>${txt(v.commentaire)}${v.statut === "a-valider" ? `<div class="reponses">
+      <button class="bouton plein" type="button" data-i="${i}" data-type="Validation">Valider</button>
+      <button class="bouton" type="button" data-i="${i}" data-type="Modification">Demander une modification</button></div>` : ""}</div></td>
+  </tr>`).join("");
+
+  $("liste-livrables").innerHTML = D.livrables.map(l => `<li>
+    <div><h3>${txt(l.nom)}</h3><p>${txt(l.detail)}</p></div><div>${pastille(l.statut)}</div><div>${lien(l.lien, l.nom)}</div></li>`).join("");
+
+  $("liste-fichiers").innerHTML = D.fichiers.map(f => `<li class="court">
+    <h3>${txt(f.nom)}</h3><div class="second type">${txt(f.type)}</div><div>${lien(f.lien, f.nom)}</div></li>`).join("");
+
+  // Dates connues dans l'ordre, dates à fixer à la fin
+  const parMois = new Map();
+  [...D.calendrier].sort((a, b) => (enDate(a.date) ? a.date : "9") < (enDate(b.date) ? b.date : "9") ? -1 : (enDate(a.date) ? a.date : "9") > (enDate(b.date) ? b.date : "9") ? 1 : 0)
+    .forEach(c => {
+      const j = enDate(c.date);
+      const m = j ? j.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "Dates à fixer";
+      parMois.set(m, [...(parMois.get(m) || []), c]);
+    });
+  $("mois").innerHTML = [...parMois].map(([m, liste]) => `<div class="mois"><h3>${echap(m)}</h3><ul class="lignes">${liste.map(c => `
+    <li><div>${dateFr(c.date)}</div><div><strong>${txt(c.phase)}</strong><p>${txt(c.sujet)}</p></div><div>${pastille(c.statut)}</div></li>`).join("")}</ul></div>`).join("");
+
+  const F = D.facture;
+  $("facture").innerHTML = `<div class="facture">
+      <div class="facture-tete">
+        <div><p class="second">Facture ${txt(F.numero)}</p><p class="total">${ar(F.totalHT)} <small>HT</small></p></div>
+        <div>${lien(F.lienPDF, F.numero, "Ouvrir la facture PDF")}</div>
+      </div>
+      <table><thead><tr><th>Paiement</th><th>Échéance</th><th>Statut</th><th class="montant">Montant</th></tr></thead>
+      <tbody>${F.echeances.map(e => `<tr><td class="fort" data-nom="Paiement">${txt(e.libelle)}</td><td data-nom="Échéance"><span>${dateFr(e.quand)}</span></td>
+        <td data-nom="Statut"><span>${pastille(e.statut)}</span></td><td class="montant" data-nom="Montant">${ar(e.montant)}</td></tr>`).join("")}</tbody></table>
+    </div>
+    <div class="moyens">${F.paiements.map(p => `<div><h3>${txt(p.moyen)}</h3><p>${txt(p.detail)}</p></div>`).join("")}</div>`;
+
+  const tel = t => "tel:" + t.replace(/\s/g, "").replace(/^0/, "+261");
+  $("liste-contacts").innerHTML = D.contacts.map(c => `<li><h3>${txt(c.nom)}</h3><p>${txt(c.role)}</p>
+    <div>${inconnu(c.email) ? txt(c.email || "[e-mail]") : `<a href="mailto:${echap(c.email)}">${echap(c.email)}</a>`}</div>
+    <div>${inconnu(c.telephone) ? txt(c.telephone || "[téléphone]") : `<a href="${echap(tel(c.telephone))}">${echap(c.telephone)}</a>`}</div>
+    <div>${txt(c.lieu)}</div></li>`).join("");
+
+  /* ---------- Formulaire : ouvre un e-mail prérempli ---------- */
+  $("f-type").innerHTML = D.formulaire.types.map(t => `<option>${echap(t)}</option>`).join("");
+
+  $("lignes-validations").onclick = ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    const el = D.validations[b.dataset.i].element;
+    $("f-type").value = b.dataset.type;
+    $("f-sujet").value = el;
+    $("f-message").value = b.dataset.type === "Validation" ? `Je valide : ${el}.` : `Modification demandée pour « ${el} » : `;
+    $("avis").scrollIntoView();
+    $("f-message").focus({ preventScroll: true });
+  };
+
+  $("formulaire").onsubmit = ev => {
+    ev.preventDefault();
+    const objet = `${D.formulaire.objet} | ${$("f-type").value} : ${$("f-sujet").value.trim()}`;
+    const corps = `Bonjour,\n\n${$("f-message").value.trim()}\n\n${D.client}\n\nProjet : ${D.projet.nom}`;
+    location.href = `mailto:${D.formulaire.destinataire}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps.replace(/\r?\n/g, "\r\n"))}`;
+    $("f-retour").textContent = `Si rien ne s'ouvre, écrivez directement à ${D.formulaire.destinataire}.`;
+  };
+})();
+</script>
+</body>
+</html>
